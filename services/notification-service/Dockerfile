@@ -2,12 +2,12 @@
 # NOTIFICATION SERVICE DOCKERFILE
 # =============================================================================
 
-FROM node:20-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --only=production && npm cache clean --force
 
-FROM node:20-alpine AS production
+FROM node:25-alpine AS production
 WORKDIR /app
 
 RUN addgroup -g 1001 -S nodejs && \
