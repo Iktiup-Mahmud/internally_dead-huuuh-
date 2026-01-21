@@ -1,0 +1,31 @@
+/**
+ * =============================================================================
+ * WINSTON LOGGER
+ * =============================================================================
+ */
+
+const winston = require('winston');
+const config = require('../config');
+
+module.exports = winston.createLogger({
+  level: config.logLevel,
+  format: winston.format.combine(
+    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' }),
+    winston.format.errors({ stack: true }),
+    winston.format.json()
+  ),
+  defaultMeta: { service: config.serviceName },
+  transports: [
+    new winston.transports.Console({
+      format: config.nodeEnv === 'development'
+        ? winston.format.combine(
+            winston.format.colorize(),
+            winston.format.printf(({ level, message, timestamp, ...meta }) => {
+              const metaStr = Object.keys(meta).length > 1 ? `\n${JSON.stringify(meta, null, 2)}` : '';
+              return `${timestamp} [${level}] ${message}${metaStr}`;
+            })
+          )
+        : winston.format.json()
+    })
+  ]
+});

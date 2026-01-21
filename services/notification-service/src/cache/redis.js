@@ -1,0 +1,58 @@
+/**
+ * =============================================================================
+ * REDIS CACHE
+ * =============================================================================
+ */
+
+const Redis = require('ioredis');
+const config = require('../config');
+const logger = require('../utils/logger');
+
+let redis;
+
+async function connectRedis() {
+  redis = new Redis({
+    host: config.redis.host,
+    port: config.redis.port,
+    password: config.redis.password,
+    retryDelayOnFailover: 100,
+    maxRetriesPerRequest: 3
+  });
+  
+  redis.on('connect', () => logger.info('Redis connected'));
+  redis.on('error', (err) => logger.error('Redis error', { error: err.message }));
+  
+  await redis.ping();
+  return redis;
+}
+
+async function get(key) {
+  try {
+    const value = await redis.get(key);
+    return value ? JSON.parse(value) : null;
+  } catch (error) {
+    logger.error('Cache get error', { error: error.message });
+    return null;
+  }
+}
+
+async function set(key, value, ttlSeconds = 300) {
+  try {
+    await redis.setex(key, ttlSeconds, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    logger.error('Cache set error', { error: error.message });
+    return false;
+  }
+}
+
+async function del(key) {
+  try {
+    await redis.del(key);
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+module.exports = { connectRedis, get, set, del };

@@ -1,0 +1,17 @@
+# =============================================================================
+# GRAFANA DASHBOARD PROVISIONING
+# =============================================================================
+
+apiVersion: 1
+
+providers:
+  - name: "Microservices Dashboards"
+    orgId: 1
+    folder: "Microservices"
+    folderUid: "microservices"
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
